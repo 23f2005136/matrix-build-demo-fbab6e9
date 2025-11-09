@@ -1,0 +1,44 @@
+name: Multi-Platform Matrix Build with Artifacts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Matrix Build - Node ${{ matrix.node-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: [16, 18, 20]
+      max-parallel: 6
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: matrix-fbab6e9
+        run: echo "Running matrix build for Node.js ${{ matrix.node-version }} on ${{ matrix.os }}"
+
+      - name: Generate build artifact
+        run: |
+          echo "Build artifact for Node.js version ${{ matrix.node-version }} on ${{ matrix.os }}" > build_output.txt
+          echo "Timestamp: $(date)" >> build_output.txt
+          echo "Machine: ${{ matrix.os }}" >> build_output.txt
+          echo "Build Successful ✅" >> build_output.txt
+
+      - name: Verify artifact content
+        run: cat build_output.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-fbab6e9-${{ matrix.os }}-node${{ matrix.node-version }}
+          path: build_output.txt
